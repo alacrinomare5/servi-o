@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planilha Inteligente - Relatório de Serviço e Câmeras (COP) - RAS Completo</title>
+    <!-- SheetJS (xlsx) para exportação de Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #090d16;
+            --primary-light: #1e293b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --bg-body: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --danger: #ef4444;
+            --success: #059669;
+            --warning: #d97706;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-subtle: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+            --shadow-elevated: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); 
+            margin: 0; 
+            padding: clamp(10px, 3vw, 30px) clamp(8px, 2vw, 20px); 
+            color: var(--text-main); 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container { 
+            max-width: 1580px; 
+            width: 100%;
+            margin: 0 auto; 
+            background: var(--card-bg); 
+            padding: clamp(12px, 3vw, 35px); 
+            border-radius: var(--radius-lg); 
+            box-shadow: var(--shadow-elevated); 
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        h1 { 
+            color: var(--primary); 
+            text-align: center; 
+            font-size: clamp(1.2rem, 4vw, 1.8rem); 
+            font-weight: 800; 
+            letter-spacing: -0.03em; 
+            margin-top: 0; 
+            margin-bottom: 20px; 
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            word-break: break-word;
+        }
+        
+        .topo-acoes { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: #f8fafc; 
+            padding: 12px 16px; 
+            border-radius: var(--radius-md); 
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px; 
+            flex-wrap: wrap;
+            gap: 12px;
+            position: relative;
+            box-shadow: var(--shadow-subtle);
+        }
+        
+        .botoes-grupo { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+        @media(min-width: 768px) {
+            .botoes-grupo { width: auto; }
+        }
+        
+        button { 
+            padding: 10px 14px; 
+            border: none; 
+            border-radius: var(--radius-sm); 
+            font-weight: 600; 
+            color: white; 
+            cursor: pointer; 
+            font-size: 0.85em; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); 
+            flex: 1;
+            min-width: 130px;
+        }
+        @media(min-width: 768px) {
+            button { flex: initial; min-width: auto; padding: 11px 18px; font-size: 0.9em; }
+        }
+        
+        .btn-limpar { background-color: var(--danger); }
+        .btn-limpar:hover { background-color: #dc2626; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+        
+        .btn-wpp { background-color: var(--success); }
+        .btn-wpp:hover { background-color: #047857; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+
+        .btn-excel { background-color: #0284c7; }
+        .btn-excel:hover { background-color: #0369a1; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); }
+
+        .btn-local { background-color: var(--accent); }
+        .btn-local:hover { background-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        /* Menu Suspenso (Dropdown) */
+        .menu-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        @media(min-width: 768px) {
+            .menu-container { width: auto; margin-right: auto; }
+        }
+
+        .btn-menu-suspenso {
+            background-color: var(--primary);
+            color: white;
+            font-size: 1.1em;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            width: 100%;
+        }
+        @media(min-width: 768px) {
+            .btn-menu-suspenso { width: auto; }
+        }
+        .btn-menu-suspenso:hover {
+            background-color: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: calc(100% + 10px);
+            background-color: #ffffff;
+            width: 100%;
+            min-width: 240px;
+            box-shadow: var(--shadow-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            z-index: 100;
+            overflow: hidden;
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media(min-width: 768px) {
+            .dropdown-content { width: 240px; }
+        }
+
+        .dropdown-content button {
+            width: 100%;
+            background: transparent;
+            color: var(--text-main);
+            box-shadow: none;
+            border-radius: 0;
+            padding: 14px 18px;
+            text-align: left;
+            justify-content: flex-start;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        .dropdown-content button:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-content button:hover {
+            background-color: #f8fafc;
+            color: var(--accent);
+            transform: none;
+            padding-left: 22px;
+        }
+
+        .show { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .secao-titulo-principal {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #38bdf8;
+            padding: 14px 18px;
+            font-weight: 800;
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+            margin-top: 35px;
+            margin-bottom: 0;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .turno-titulo { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white; 
+            padding: 12px 18px; 
+            font-weight: 700; 
+            font-size: clamp(0.8em, 2vw, 0.95em); 
+            margin-top: 20px; 
+            border-radius: var(--radius-md) var(--radius-md) 0 0; 
+            text-transform: uppercase; 
+            letter-spacing: 0.08em; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .table-responsive { 
+            width: 100%; 
+            overflow-x: auto; 
+            -webkit-overflow-scrolling: touch;
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            background: white;
+            box-shadow: var(--shadow-subtle);
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: separate; 
+            border-spacing: 0; 
+            font-size: 0.85em; 
+            min-width: 1250px; 
+        }
+        @media(min-width: 768px) {
+            table { font-size: 0.9em; }
+        }
+        
+        th, td { 
+            border-bottom: 1px solid #e2e8f0; 
+            border-right: 1px solid #f1f5f9;
+            padding: 10px 8px; 
+            text-align: center; 
+            vertical-align: middle; 
+        }
+        
+        th:last-child, td:last-child { border-right: none; }
+
+        th { 
+            background-color: #f8fafc; 
+            color: var(--primary); 
+            font-weight: 700; 
+            font-size: 0.75em; 
+            text-transform: uppercase; 
+            letter-spacing: 0.06em; 
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        tr:hover td { background-color: #f8fafc; }
+
+        input[type="text"], input[type="number"], select { 
+            width: 100%; 
+            padding: 8px 10px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; 
+            font-size: 0.9em; 
+            background: #fff;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        input:hover, select:hover {
+            border-color: #94a3b8;
+        }
+
+        input:focus, select:focus { 
+            border-color: var(--accent); 
+            outline: none; 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); 
+            background-color: #fff;
+        }
+        
+        .col-item { width: 50px; font-weight: 700; background: #f8fafc; color: var(--text-muted); }
+        .col-ghr { width: 95px; }
+        .col-rg { width: 95px; }
+        .col-nome { width: 220px; text-align: left !important; }
+        .col-id { width: 95px; }
+        .col-horario { width: 120px; }
+        .col-serial { width: 130px; background: #f8fafc; font-weight: 600; color: var(--primary); }
+        .col-local { width: 220px; }
+        .col-pog { width: 90px; }
+        .col-vtr { width: 130px; }
+        .col-cop { width: 90px; }
+
+        /* Modais com Glassmorphism refinado */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            animation: fadeInModal 0.2s ease;
+            padding: 15px;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: clamp(15px, 4vw, 30px);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUpModal {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h3 { margin-top: 0; color: var(--primary); font-size: clamp(1.1rem, 3vw, 1.3rem); font-weight: 700; }
+        .local-input-group { display: flex; gap: 8px; margin-bottom: 15px; flex-direction: column; }
+        @media(min-width: 480px) {
+            .local-input-group { flex-direction: row; }
+        }
+        .lista-locais-cadastrados { max-height: 220px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 15px; background: #f8fafc; padding: 4px; }
+        .local-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; font-size: 0.85em; background: white; margin-bottom: 4px; border-radius: 6px; gap: 8px; }
+        .local-item-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .btn-excluir-local { background: #fee2e2; color: var(--danger); border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8em; font-weight: 600; transition: all 0.2s; white-space: nowrap; }
+        .btn-excluir-local:hover { background: var(--danger); color: white; }
+        
+        .modal-botoes-container {
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+        @media(min-width: 480px) {
+            .modal-botoes-container { flex-direction: row; }
+        }
+        .btn-salvar-modal { background: var(--success); color: white; border: none; padding: 12px 18px; border-radius: var(--radius-sm); cursor: pointer; flex: 1; font-weight: 600; box-shadow: 0 2px 4px rgba(5, 150, 105, 0.2); transition: all 0.2s; width: 100%; }
+        .btn-salvar-modal:hover { background: #047857; transform: translateY(-1px); }
+        
+        .btn-fechar-modal { background: var(--primary); color: white; border: none; padding: 12px 18px; border-radius: var(--radius-sm); cursor: pointer; flex: 1; font-weight: 600; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2); transition: all 0.2s; width: 100%; }
+        .btn-fechar-modal:hover { background: #1e293b; transform: translateY(-1px); }
+        
+        .input-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 15px; }
+        @media(min-width: 480px) {
+            .input-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+        }
+        .input-grid-full { grid-column: span 1; }
+        @media(min-width: 480px) {
+            .input-grid-full { grid-column: span 2; }
+        }
+        .btn-efetivo { background-color: #7c3aed; }
+        .btn-efetivo:hover { background-color: #6d28d9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3); }
+        .btn-acao-tabela { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8em; border: none; color: white; font-weight: 600; transition: all 0.2s; white-space: nowrap; }
+        .btn-editar { background: var(--warning); }
+        .btn-editar:hover { background: #b45309; }
+    </style>
+
+    <!-- Configuração de Ícone e PWA -->
+    <link rel="icon" type="image/png" href="gerenciamento.png">
+    <link rel="apple-touch-icon" href="gerenciamento.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ALACRINO">
+</head>
+<body>
+
+<div class="container">
+    <h1>Relatório de Serviço & Escala de Câmeras (COP) - RAS Completo</h1>
+
+    <div class="topo-acoes">
+        <!-- Menu Suspenso (Dropdown) -->
+        <div class="menu-container">
+            <button type="button" class="btn-menu-suspenso" onclick="toggleMenuSuspenso(event)">☰ Menu</button>
+            <div id="dropdownMenu" class="dropdown-content">
+                <button type="button" onclick="abrirModalEfetivo()">🛡️ Gerenciador de Banco</button>
+                <button type="button" onclick="abrirModalLocais()">📍 Locais</button>
+            </div>
+        </div>
+
+        <div class="botoes-grupo">
+            <button type="button" class="btn-excel" onclick="baixarExcelApenas()">📥 Baixar Excel</button>
+            <button type="button" class="btn-limpar" onclick="limparTudo()">🗑️ Limpar Planilhas</button>
+            <button type="button" class="btn-wpp" onclick="enviarWhatsApp()">📱 Enviar WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- Datalist de Policiais -->
+    <datalist id="lista-policiais"></datalist>
+    <!-- Datalist de RGs para autocompletar na coluna RG -->
+    <datalist id="lista-rgs"></datalist>
+
+    <!-- Lista de Seriais -->
+    <datalist id="lista-seriais">
+        <option value="J30912170"><option value="J32612213"><option value="J31490249"><option value="J29664976"><option value="J32841557">
+        <option value="J32970470"><option value="J12957404"><option value="J32841883"><option value="J32970469"><option value="J33583656">
+        <option value="J32841818"><option value="J32841837"><option value="J32841835"><option value="J32841897"><option value="J32343839">
+        <option value="J32841896"><option value="J32841805"><option value="J32841970"><option value="J32970743"><option value="J30914478">
+        <option value="J32343825"><option value="J32343563"><option value="J32970632"><option value="J32343829"><option value="J32343802">
+        <option value="J32343884"><option value="J32841891"><option value="J32840732"><option value="J32343562"><option value="J32841836">
+        <option value="J32343661"><option value="J30912754"><option value="J32343525"><option value="J32841799"><option value="J16658824">
+        <option value="J32612224"><option value="J32970627"><option value="J24884140"><option value="J32970487"><option value="J31490071">
+        <option value="J26650212"><option value="J30912782"><option value="J32343801"><option value="J15597153"><option value="J32343817">
+        <option value="J30313360"><option value="J30313246"><option value="J32841854"><option value="J30912767"><option value="J32343883">
+        <option value="J32343611"><option value="J31490047"><option value="J14263648"><option value="J32343797"><option value="J32970464">
+        <option value="J32841809"><option value="J32343881"><option value="J32841804"><option value="J32343524"><option value="J31489939">
+        <option value="J32841767"><option value="J32841816"><option value="J32841887"><option value="J30313272"><option value="J32841817">
+        <option value="J31490051"><option value="J32841858"><option value="J32841901"><option value="J30913442"><option value="J32969661">
+        <option value="J32343874"><option value="J30913642"><option value="J32970624"><option value="AD1817400"><option value="J32841839">
+        <option value="J32841771"><option value="J32343609"><option value="J32970471"><option value="J32343819"><option value="J31490241">
+        <option value="J32841242"><option value="J32841762"><option value="J32969887"><option value="J32841810"><option value="J32343568">
+        <option value="J17628611"><option value="J31489954"><option value="J32841827"><option value="J30913648"><option value="J32343573">
+        <option value="J31490044"><option value="J32841857">
+    </datalist>
+
+    <form id="tabelaForm">
+        <!-- ================= RAS VOLUNTÁRIO ================= -->
+        <h2 class="secao-titulo-principal">🛡️ RAS Voluntário</h2>
+        
+        <!-- Turno Manhã (Voluntário) -->
+        <div class="turno-titulo">☀️ MANHÃ (07:00 ÀS 15:00)</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-item">ITEM</th>
+                        <th class="col-ghr">GHR</th>
+                        <th class="col-rg">RG</th>
+                        <th class="col-nome">NOME</th>
+                        <th class="col-id">ID FUNCIONAL</th>
+                        <th class="col-horario">HORÁRIO</th>
+                        <th class="col-serial">SERIAL COP</th>
+                        <th class="col-local">LOCAL DO SERVIÇO</th>
+                        <th class="col-pog">POG / A PÉ</th>
+                        <th class="col-vtr">VTR</th>
+                        <th class="col-cop">Nº DA COP</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-vol-manha"></tbody>
+            </table>
+        </div>
+
+        <!-- Turno Noite (Voluntário) -->
+        <div class="turno-titulo">🌙 NOITE (19:00 ÀS 03:00)</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-item">ITEM</th>
+                        <th class="col-ghr">GHR</th>
+                        <th class="col-rg">RG</th>
+                        <th class="col-nome">NOME</th>
+                        <th class="col-id">ID FUNCIONAL</th>
+                        <th class="col-horario">HORÁRIO</th>
+                        <th class="col-serial">SERIAL COP</th>
+                        <th class="col-local">LOCAL DO SERVIÇO</th>
+                        <th class="col-pog">POG / A PÉ</th>
+                        <th class="col-vtr">VTR</th>
+                        <th class="col-cop">Nº DA COP</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-vol-noite"></tbody>
+            </table>
+        </div>
+
+        <!-- ================= RAS COMPULSÓRIO ================= -->
+        <h2 class="secao-titulo-principal" style="margin-top: 45px;">⚠️ RAS Compulsório</h2>
+        
+        <!-- Turno Diurno (Compulsório) -->
+        <div class="turno-titulo">☀️ DIURNO (07:00 ÀS 15:00)</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-item">ITEM</th>
+                        <th class="col-ghr">GHR</th>
+                        <th class="col-rg">RG</th>
+                        <th class="col-nome">NOME</th>
+                        <th class="col-id">ID FUNCIONAL</th>
+                        <th class="col-horario">HORÁRIO</th>
+                        <th class="col-serial">SERIAL COP</th>
+                        <th class="col-local">LOCAL DO SERVIÇO</th>
+                        <th class="col-pog">POG / A PÉ</th>
+                        <th class="col-vtr">VTR</th>
+                        <th class="col-cop">Nº DA COP</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-comp-diurno"></tbody>
+            </table>
+        </div>
+
+        <!-- Turno Noturno (Compulsório) -->
+        <div class="turno-titulo">🌙 NOTURNO (19:00 ÀS 03:00)</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-item">ITEM</th>
+                        <th class="col-ghr">GHR</th>
+                        <th class="col-rg">RG</th>
+                        <th class="col-nome">NOME</th>
+                        <th class="col-id">ID FUNCIONAL</th>
+                        <th class="col-horario">HORÁRIO</th>
+                        <th class="col-serial">SERIAL COP</th>
+                        <th class="col-local">LOCAL DO SERVIÇO</th>
+                        <th class="col-pog">POG / A PÉ</th>
+                        <th class="col-vtr">VTR</th>
+                        <th class="col-cop">Nº DA COP</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-comp-noturno"></tbody>
+            </table>
+        </div>
+    </form>
+</div>
+
+<!-- Modal para Gerenciar Locais de Serviço -->
+<div id="modalLocais" class="modal">
+    <div class="modal-content">
+        <h3>📍 Gerenciar Locais de Serviço</h3>
+        <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 0;">Adicione ou remova locais cadastrados. Eles aparecem automaticamente na lista suspensa.</p>
+        <div class="local-input-group">
+            <input type="text" id="novoLocalInput" placeholder="Digite o novo local...">
+            <button type="button" class="btn-local" onclick="adicionarNovoLocalModal()" style="white-space: nowrap;">Adicionar</button>
+        </div>
+        <div class="lista-locais-cadastrados" id="listaLocaisModal">
+            <!-- Preenchido via JS -->
+        </div>
+        <div class="modal-botoes-container">
+            <button type="button" class="btn-salvar-modal" onclick="salvarModalLocais()">💾 Salvar</button>
+            <button type="button" class="btn-fechar-modal" onclick="fecharModalLocais()">✖ Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Gerenciar Banco de Efetivo -->
+<div id="modalEfetivo" class="modal">
+    <div class="modal-content">
+        <h3>🛡️ Banco Permanente de Efetivo</h3>
+        <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 0;">Cadastre novos policiais ou edite graduações em caso de promoção.</p>
+        
+        <input type="hidden" id="editIndexInput" value="-1">
+        <div class="input-grid">
+            <input type="text" id="cadGhr" placeholder="GHR (Ex: CB PM, 3º SGT)">
+            <input type="text" id="cadRg" placeholder="RG">
+            <input type="text" id="cadNome" placeholder="Nome Completo ou Escala" class="input-grid-full">
+            <input type="text" id="cadId" placeholder="ID Funcional" class="input-grid-full">
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-direction: column;">
+            <button type="button" class="btn-efetivo" id="btnSalvarPolicial" onclick="salvarPolicialBanco()" style="width: 100%;">💾 Salvar Policial</button>
+            <button type="button" class="btn-limpar" onclick="limparFormPolicial()" style="display:none; width: 100%;" id="btnCancelarEdicao">Cancelar</button>
+        </div>
+
+        <div class="lista-locais-cadastrados" id="listaEfetivoModal" style="max-height: 180px;">
+            <!-- Preenchido via JS -->
+        </div>
+        <div style="display: flex; gap: 10px; flex-direction: column;">
+            <button type="button" class="btn-fechar-modal" onclick="atualizarTabelaEfetivo()" style="width: 100%;">Atualizar Tabelas</button>
+            <button type="button" class="btn-fechar-modal" onclick="fecharModalEfetivo()" style="width: 100%; background: #64748b;">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Função para controlar o Menu Suspenso (Dropdown)
+    function toggleMenuSuspenso(event) {
+        event.stopPropagation();
+        document.getElementById("dropdownMenu").classList.toggle("show");
+    }
+
+    // Fechar o menu ao clicar fora dele
+    window.onclick = function(event) {
+        if (!event.target.matches('.btn-menu-suspenso')) {
+            let dropdowns = document.getElementsByClassName("dropdown-content");
+            for (let i = 0; i < dropdowns.length; i++) {
+                let openDropdown = dropdowns[i];
+                if (openDropdown.classList.contains('show')) {
+                    openDropdown.classList.remove('show');
+                }
+            }
+        }
+    }
+
+    const policiaisIniciais = [
+        {value: "S. LEMOS", ghr: "CB PM", rg: "101823", id: "50249860"},
+        {value: "L. BARBOSA", ghr: "SD PM", rg: "110297", id: "51203294"},
+        {value: "BAPTISTA", ghr: "CB PM", rg: "106260", id: "50856642"},
+        {value: "DIAS", ghr: "3º SGT PM", rg: "91071", id: "44060300"},
+        {value: "TORRES", ghr: "CB PM", rg: "108786", id: "51081008"},
+        {value: "DE PAULA", ghr: "3º SGT PM", rg: "99488", id: "50180665"},
+        {value: "R. ALCANTARA", ghr: "3º SGT PM", rg: "91665", id: "44102771"},
+        {value: "R. LACERDA", ghr: "3º SGT PM", rg: "100032", id: "50165593"},
+        {value: "ALZIR", ghr: "1º SGT PM", rg: "77614", id: "25929075"},
+        {value: "J. MARCELO", ghr: "SUB TEN PM", rg: "66381", id: "23101741"},
+        {value: "R. SIMÕES", ghr: "3º SGT PM", rg: "94010", id: "44203748"},
+        {value: "DAN", ghr: "3º SGT PM", rg: "97196", id: "50064169"},
+        {value: "MARCOS", ghr: "CB PM", rg: "106561", id: "50956566"},
+        {value: "ADRIEL", ghr: "3º SGT PM", rg: "99242", id: "50153463"},
+        {value: "R. FILHO", ghr: "CB PM", rg: "105249", id: "50785095"},
+        {value: "JOAQUIM", ghr: "CB PM", rg: "102712", id: "50285416"},
+        {value: "ULISSES", ghr: "3º SGT PM", rg: "100360", id: "50187961"},
+        {value: "RANGEL", ghr: "CB PM", rg: "105375", id: "50784420"},
+        {value: "JUNIOR", ghr: "CB PM", rg: "102181", id: "50252321"},
+        {value: "CORTEZ", ghr: "CB PM", rg: "106533", id: "50951432"},
+        {value: "JOHNATHAN", ghr: "3º SGT PM", rg: "98121", id: "50100459"},
+        {value: "CLEISON", ghr: "3º SGT PM", rg: "96990", id: "50067214"},
+        {value: "DA SILVA", ghr: "CB PM", rg: "104197", id: "50318748"},
+        {value: "NASCIMENTO", ghr: "3º SGT PM", rg: "98408", id: "50114301"},
+        {value: "CARDOSO", ghr: "3º SGT PM", rg: "93752", id: "44207379"},
+        {value: "SANTOS", ghr: "2º SGT PM", rg: "85458", id: "43277691"},
+        {value: "ERICA", ghr: "SD PM", rg: "110796", id: "51293536"},
+        {value: "A. MENDES", ghr: "2º SGT PM", rg: "83708", id: "42692210"},
+        {value: "SOUZA", ghr: "3º SGT PM", rg: "98607", id: "50117904"},
+        {value: "J. ANDRÉ", ghr: "CB PM", rg: "102704", id: "50273400"},
+        {value: "M. ARAUJO", ghr: "CB PM", rg: "106351", id: "50858866"},
+        {value: "BIZONI", ghr: "CB PM", rg: "103727", id: "50316087"},
+        {value: "F. PERES", ghr: "3º SGT PM", rg: "93998", id: "44203284"},
+        {value: "T. RODRIGUES", ghr: "CB PM", rg: "107520", id: "51004089"},
+        {value: "COUTINHO", ghr: "CB PM", rg: "107561", id: "51004372"},
+        {value: "JULIANO", ghr: "CB PM", rg: "108292", id: "51048507"},
+        {value: "JOSUÉ", ghr: "SD PM", rg: "110387", id: "51268388"},
+        {value: "CARMO", ghr: "CB PM", rg: "108824", id: "51083760"},
+        {value: "M. PAULO", ghr: "CB PM", rg: "107805", id: "51008696"},
+        {value: "FULLY", ghr: "3º SGT PM", rg: "95629", id: "44263643"},
+        {value: "PINHEIRO", ghr: "CB PM", rg: "104953", id: "50791540"},
+        {value: "TIRADENTES", ghr: "CB PM", rg: "103051", id: "50293311"},
+        {value: "FELIX", ghr: "CB PM", rg: "104291", id: "50318993"},
+        {value: "ISAIAS", ghr: "2º SGT PM", rg: "86615", id: "43678254"},
+        {value: "COIMBRA", ghr: "1º SGT PM", rg: "73888", id: "25929075"},
+        {value: "FERREIRA", ghr: "3º SGT PM", rg: "93331", id: "44193068"},
+        {value: "VIDAL", ghr: "3º SGT PM", rg: "98596", id: "50118048"},
+        {value: "UERBERT", ghr: "CB PM", rg: "108190", id: "51041138"},
+        {value: "D. SILVA", ghr: "CB PM", rg: "102190", id: "50252097"},
+        {value: "JULIANA FERREIRA", ghr: "SD PM", rg: "110594", id: "51273632"},
+        {value: "SANTANA", ghr: "SUB TEN PM", rg: "65727", id: "23030151"},
+        {value: "AZEVEDO", ghr: "CB PM", rg: "105341", id: "50786350"},
+        {value: "MIRANDA", ghr: "3º SGT PM", rg: "100228", id: "50185497"},
+        {value: "ALMEIDA", ghr: "3º SGT PM", rg: "99791", id: "50170058"},
+        {value: "LEONARDO", ghr: "CB PM", rg: "105284", id: "50785745"},
+        {value: "CAMILO", ghr: "SD PM", rg: "109067", id: "51087863"},
+        {value: "L. SILVA", ghr: "CB PM", rg: "106467", id: "50956582"},
+        {value: "MARIANO", ghr: "SD PM", rg: "109738", id: "51132427"},
+        {value: "DE SOUZA", ghr: "CB PM", rg: "105248", id: "50785079"},
+        {value: "F. ABREU", ghr: "3º SGT PM", rg: "93168", id: "44134824"},
+        {value: "RODRIGUES", ghr: "CB PM", rg: "109109", id: "51088916"},
+        {value: "TELES", ghr: "SD PM", rg: "110470", id: "51274078"},
+        {value: "ÉDVAN", ghr: "CB PM", rg: "108677", id: "51078830"},
+        {value: "JHONATHAN", ghr: "3º SGT PM", rg: "91049", id: "44059841"},
+        {value: "REGALDINO", ghr: "2º SGT PM", rg: "86367", id: "43687970"},
+        {value: "BRITO", ghr: "2º SGT PM", rg: "85426", id: "43283659"},
+        {value: "A. ALCANTARA", ghr: "3º SGT PM", rg: "93606", id: "44196814"},
+        {value: "MAGANO", ghr: "CB PM", rg: "109510", id: "51094533"},
+        {value: "BIANCHI", ghr: "CB PM", rg: "109414", id: "51093448"},
+        {value: "CAMELO", ghr: "SD PM", rg: "109754", id: "51132842"},
+        {value: "MENDES", ghr: "SUB TEN PM", rg: "70372", id: "22584870"},
+        {value: "D. SANTOS", ghr: "SD PM", rg: "110433", id: "51271427"},
+        {value: "MALAQUIAS", ghr: "3º SGT PM", rg: "95714", id: "44257783"},
+        {value: "WAGNER", ghr: "SUB TEN PM", rg: "76452", id: "22899642"},
+        {value: "GUEDES", ghr: "3º SGT PM", rg: "93081", id: "44182090"},
+        {value: "CAIO", ghr: "3º SGT PM", rg: "92119", id: "44118775"},
+        {value: "ALACRINO", ghr: "3º SGT PM", rg: "100000", id: "50165143"},
+        {value: "R. MACHADO", ghr: "3º SGT PM", rg: "99164", id: "50144200"},
+        {value: "CHARLES", ghr: "3º SGT PM", rg: "91783", id: "44104170"},
+        {value: "SOARES", ghr: "CB PM", rg: "106348", id: "50858807"},
+        {value: "MARCIO ESTEVÃO", ghr: "3º SGT PM", rg: "92732", id: "44164785"},
+        {value: "F. RIBEIRO", ghr: "CB PM", rg: "105377", id: "50784480"},
+        {value: "SOUSA SILVA", ghr: "SD PM", rg: "108664", id: "51078856"},
+        {value: "LAIA", ghr: "CB PM", rg: "105374", id: "50784404"},
+        {value: "VALIM", ghr: "3º SGT PM", rg: "92490", id: "44156316"},
+        {value: "MATHEUS", ghr: "CB PM", rg: "106650", id: "50953060"},
+        {value: "DENILSON", ghr: "2º SGT PM", rg: "85664", id: "43297668"},
+        {value: "DOMINGOS", ghr: "3º SGT PM", rg: "92258", id: "44123000"},
+        {value: "L. FRANCISCO", ghr: "3º SGT PM", rg: "93341", id: "44193823"},
+        {value: "TRIUMPHO", ghr: "SD PM", rg: "109908", id: "51136899"},
+        {value: "CONDE", ghr: "3º SGT PM", rg: "91131", id: "44081685"},
+        {value: "TRINDADE", ghr: "CB PM", rg: "101752", id: "50246453"},
+        {value: "ITALO", ghr: "3º SGT PM", rg: "91115", id: "44062990"},
+        {value: "JONATHA", ghr: "3º SGT PM", rg: "96003", id: "44293224"},
+        {value: "HENRIQUE", ghr: "CB PM", rg: "105391", id: "50784951"},
+        {value: "CAIQUE", ghr: "CB PM", rg: "106037", id: "50804944"},
+        {value: "CRISTIANO", ghr: "3º SGT PM", rg: "98202", id: "50103717"},
+        {value: "M. JUNIOR", ghr: "3º SGT PM", rg: "99226", id: "50145428"},
+        {value: "SILVEIRA", ghr: "3º SGT PM", rg: "96541", id: "50055313"},
+        {value: "VINICIUS", ghr: "2º SGT PM", rg: "85995", id: "43571972"}
+    ];
+
+    function obterPoliciaisSalvos() {
+        let policiais = localStorage.getItem('cop_banco_policiais');
+        if (!policiais) {
+            policiais = policiaisIniciais;
+            localStorage.setItem('cop_banco_policiais', JSON.stringify(policiais));
+        } else {
+            policiais = JSON.parse(policiais);
+        }
+        return policiais;
+    }
+
+    function salvarPoliciaisStorage(policiais) {
+        localStorage.setItem('cop_banco_policiais', JSON.stringify(policiais));
+        atualizarDatalists();
+    }
+
+    function atualizarDatalists() {
+        let policiais = obterPoliciaisSalvos();
+        let datalistNome = document.getElementById('lista-policiais');
+        datalistNome.innerHTML = "";
+        policiais.forEach(p => {
+            let opt = document.createElement('option');
+            opt.value = p.value;
+            datalistNome.appendChild(opt);
+        });
+
+        let datalistRg = document.getElementById('lista-rgs');
+        datalistRg.innerHTML = "";
+        policiais.forEach(p => {
+            if(p.rg) {
+                let opt = document.createElement('option');
+                opt.value = p.rg;
+                datalistRg.appendChild(opt);
+            }
+        });
+    }
+
+    function abrirModalEfetivo() {
+        renderizarListaEfetivoModal();
+        limparFormPolicial();
+        document.getElementById('modalEfetivo').style.display = 'flex';
+    }
+
+    function fecharModalEfetivo() {
+        document.getElementById('modalEfetivo').style.display = 'none';
+    }
+
+    function atualizarTabelaEfetivo() {
+        atualizarDatalists();
+        alert('Tabelas e Efetivo atualizados com sucesso!');
+        document.getElementById('modalEfetivo').style.display = 'none';
+    }
+
+    function renderizarListaEfetivoModal() {
+        let policiais = obterPoliciaisSalvos();
+        let container = document.getElementById('listaEfetivoModal');
+        container.innerHTML = "";
+        policiais.forEach((p, index) => {
+            let div = document.createElement('div');
+            div.className = 'local-item-row';
+            div.innerHTML = `
+                <span style="flex: 1; padding-right: 5px; font-size: 0.8em; word-break: break-word;"><strong>${p.ghr}</strong> - ${p.value} (RG: ${p.rg})</span>
+                <button type="button" class="btn-acao-tabela btn-editar" onclick="carregarParaEditar(${index})">Editar</button>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function salvarPolicialBanco() {
+        let ghr = document.getElementById('cadGhr').value.trim().toUpperCase();
+        let rg = document.getElementById('cadRg').value.trim();
+        let nome = document.getElementById('cadNome').value.trim().toUpperCase();
+        let id = document.getElementById('cadId').value.trim();
+        let editIndex = parseInt(document.getElementById('editIndexInput').value);
+
+        if(!nome || !rg) {
+            alert('Preencha ao menos o Nome e o RG.');
+            return;
+        }
+
+        if(confirm('Deseja salvar esta alteração permanentemente?')) {
+            let policiais = obterPoliciaisSalvos();
+            if(editIndex >= 0) {
+                policiais[editIndex] = {value: nome, ghr, rg, id};
+            } else {
+                policiais.push({value: nome, ghr, rg, id});
+            }
+            salvarPoliciaisStorage(policiais);
+            renderizarListaEfetivoModal();
+            limparFormPolicial();
+            alert('Salvo com sucesso!');
+        }
+    }
+
+    function carregarParaEditar(index) {
+        let policiais = obterPoliciaisSalvos();
+        let p = policiais[index];
+        document.getElementById('cadGhr').value = p.ghr;
+        document.getElementById('cadRg').value = p.rg;
+        document.getElementById('cadNome').value = p.value;
+        document.getElementById('cadId').value = p.id;
+        document.getElementById('editIndexInput').value = index;
+        document.getElementById('btnSalvarPolicial').textContent = "Atualizar / Salvar";
+        document.getElementById('btnCancelarEdicao').style.display = 'block';
+    }
+
+    function limparFormPolicial() {
+        document.getElementById('cadGhr').value = "";
+        document.getElementById('cadRg').value = "";
+        document.getElementById('cadNome').value = "";
+        document.getElementById('cadId').value = "";
+        document.getElementById('editIndexInput').value = "-1";
+        document.getElementById('btnSalvarPolicial').textContent = "💾 Salvar Policial";
+        document.getElementById('btnCancelarEdicao').style.display = 'none';
+    }
+
+    const locaisIniciais = [
+        "RAS 1", "RAS 2", "RAS 3",
+        "Estrada do Cantagalo em frente à Lavanderia Comunitária",
+        "Rua Sá Ferreira com a Rua Raul Pompéia"
+    ];
+
+    function obterLocaisSalvos() {
+        let locais = localStorage.getItem('cop_locais_servico');
+        if (!locais) {
+            locais = locaisIniciais;
+            localStorage.setItem('cop_locais_servico', JSON.stringify(locais));
+        } else {
+            locais = JSON.parse(locais);
+        }
+        return locais;
+    }
+
+    function salvarLocaisStorage(locais) {
+        localStorage.setItem('cop_locais_servico', JSON.stringify(locais));
+        atualizarSelectsLocaisEmTodaTabela();
+    }
+
+    function atualizarSelectsLocaisEmTodaTabela() {
+        let locais = obterLocaisSalvos();
+        let selects = document.querySelectorAll('.select-local');
+        
+        selects.forEach(select => {
+            let valorAtual = select.value;
+            select.innerHTML = '<option value="">Selecione o local...</option>';
+            locais.forEach(loc => {
+                let opt = document.createElement('option');
+                opt.value = loc;
+                opt.textContent = loc;
+                if(loc === valorAtual) opt.selected = true;
+                select.appendChild(opt);
+            });
+            let optNovo = document.createElement('option');
+            optNovo.value = "__novo__";
+            optNovo.textContent = "➕ Cadastrar Novo Local...";
+            select.appendChild(optNovo);
+        });
+    }
+
+    function lidarComMudancaLocal(selectElem) {
+        if(selectElem.value === "__novo__") {
+            selectElem.value = "";
+            abrirModalLocais();
+        }
+    }
+
+    function abrirModalLocais() {
+        renderizarListaLocaisModal();
+        document.getElementById('modalLocais').style.display = 'flex';
+    }
+
+    function fecharModalLocais() {
+        document.getElementById('modalLocais').style.display = 'none';
+    }
+
+    function salvarModalLocais() {
+        alert('Alterações de locais salvas com sucesso!');
+        fecharModalLocais();
+    }
+
+    function renderizarListaLocaisModal() {
+        let locais = obterLocaisSalvos();
+        let container = document.getElementById('listaLocaisModal');
+        container.innerHTML = "";
+        locais.forEach((loc, index) => {
+            let div = document.createElement('div');
+            div.className = 'local-item-row';
+            div.innerHTML = `
+                <span style="flex: 1; padding-right: 5px; word-break: break-word;">${loc}</span>
+                <button type="button" class="btn-excluir-local" onclick="excluirLocal(${index})">Excluir</button>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function adicionarNovoLocalModal() {
+        let input = document.getElementById('novoLocalInput');
+        let novoLocal = input.value.trim();
+        if(!novoLocal) {
+            alert('Digite o nome do local.');
+            return;
+        }
+        let locais = obterLocaisSalvos();
+        if(locais.includes(novoLocal)) {
+            alert('Este local já está cadastrado.');
+            return;
+        }
+        locais.push(novoLocal);
+        salvarLocaisStorage(locais);
+        input.value = "";
+        renderizarListaLocaisModal();
+        alert('Local adicionado com sucesso!');
+    }
+
+    function excluirLocal(index) {
+        let locais = obterLocaisSalvos();
+        if(locais.length <= 1) {
+            alert('Você deve manter pelo menos um local cadastrado.');
+            return;
+        }
+        if(confirm(`Deseja realmente excluir o local "${locais[index]}"?`)) {
+            locais.splice(index, 1);
+            salvarLocaisStorage(locais);
+            renderizarListaLocaisModal();
+        }
+    }
+
+    const copSeriais = {
+        1: "J30912170", 2: "J32612213", 3: "J31490249", 4: "J29664976", 5: "J32841557", 
+        6: "J32970470", 7: "J12957404", 8: "J32841883", 9: "J32970469", 10: "J33583656", 
+        11: "J32841818", 12: "J32841837", 13: "J32841835", 14: "J32841897", 15: "J32343839", 
+        16: "J32841896", 17: "J32841805", 18: "J32841970", 19: "J32970743", 20: "J30914478", 
+        21: "J32343825", 22: "J32343563", 23: "J32970632", 24: "J32343829", 25: "J32343802", 
+        26: "J32343884", 27: "J32841891", 28: "J32840732", 29: "J32343562", 30: "J32841836", 
+        31: "J32343661", 32: "J30912754", 33: "J32343525", 34: "J32841799", 35: "J16658824", 
+        36: "J32612224", 37: "J32970627", 38: "J24884140", 39: "J32970487", 40: "J31490071", 
+        41: "J26650212", 42: "J30912782", 43: "J32343801", 44: "J15597153", 45: "J32343817", 
+        46: "J30313360", 47: "J30313246", 48: "J32841854", 49: "J30912767", 50: "J32343883", 
+        51: "J32343611", 52: "J31490047", 53: "J14263648", 54: "J32343797", 55: "J32970464", 
+        56: "J32841809", 57: "J32343881", 58: "J32841804", 59: "J32343524", 60: "J31489939", 
+        61: "J32841767", 62: "J32841816", 63: "J32841887", 64: "J30313272", 65: "J32841817", 
+        66: "J31490051", 67: "J32841858", 68: "J32841901", 69: "J30913442", 70: "J32969661", 
+        71: "J32343874", 72: "J30913642", 73: "J32970624", 74: "AD1817400", 75: "J32841839", 
+        76: "J32841771", 77: "J32343609", 78: "J32970471", 79: "J32343819", 80: "J31490241", 
+        81: "J32841242", 82: "J32841762", 83: "J32969887", 84: "J32841810", 85: "J32343568", 
+        86: "J17628611", 87: "J31489954", 88: "J32841827", 89: "J30913648", 90: "J32343573", 
+        91: "J31490044", 92: "J32841857"
+    };
+
+    const seriaisCopInverso = Object.fromEntries(Object.entries(copSeriais).map(([k, v]) => [v.toUpperCase(), k]));
+
+    function criarLinhasTabela(tbodyId, prefixoPref, horarioPadrao) {
+        let tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = "";
+        for (let i = 1; i <= 5; i++) {
+            let tr = document.createElement('tr');
+            
+            let campoVtrHtml = `<select class="${prefixoPref}-vtr">
+                    <option value="NÃO" selected>NÃO</option>
+                    <option value="SIM">SIM</option>
+                    <option value="54-9433">54-9433</option>
+                    <option value="54-9969">54-9969</option>
+                    <option value="52-3951">52-3951</option>
+                    <option value="54-0231">54-0231</option>
+                    <option value="54-0324">54-0324</option>
+                    <option value="54-8875">54-8875</option>
+                    <option value="54-8876">54-8876</option>
+                    <option value="52-3153">52-3153</option>
+                    <option value="54-9915">54-9915</option>
+                    <option value="54-9718">54-9718</option>
+                    <option value="54-9892">54-9892</option>
+                    <option value="54-9893">54-9893</option>
+                    <option value="52-3106">52-3106</option>
+                    <option value="54-9923">54-9923</option>
+                    <option value="40-2376">40-2376</option>
+                    <option value="40-2377">40-2377</option>
+                    <option value="40-2378">40-2378</option>
+               </select>`;
+
+            tr.innerHTML = `
+                <td class="col-item">${i}</td>
+                <td class="col-ghr"><input type="text" class="${prefixoPref}-ghr" placeholder="GHR"></td>
+                <td class="col-rg"><input type="text" list="lista-rgs" class="${prefixoPref}-rg" placeholder="RG" onchange="preencherDadosPorRg(this, '${prefixoPref}')"></td>
+                <td class="col-nome"><input type="text" list="lista-policiais" class="${prefixoPref}-nome" placeholder="Digite o nome..." onchange="preencherDadosPorNome(this, '${prefixoPref}')"></td>
+                <td class="col-id"><input type="text" class="${prefixoPref}-id" placeholder="ID Funcional"></td>
+                <td class="col-horario"><input type="text" class="${prefixoPref}-horario" value="${horarioPadrao}"></td>
+                <td class="col-serial"><input type="text" list="lista-seriais" class="${prefixoPref}-serial" placeholder="Serial" oninput="atualizarPorSerial(this, '${prefixoPref}')" onchange="atualizarPorSerial(this, '${prefixoPref}')"></td>
+                <td class="col-local">
+                    <select class="${prefixoPref}-local select-local" onchange="lidarComMudancaLocal(this)">
+                        <option value="">Selecione o local...</option>
+                    </select>
+                </td>
+                <td class="col-pog">
+                    <select class="${prefixoPref}-pog">
+                        <option value="SIM" selected>SIM</option>
+                        <option value="NÃO">NÃO</option>
+                    </select>
+                </td>
+                <td class="col-vtr">${campoVtrHtml}</td>
+                <td class="col-cop"><input type="number" min="1" max="92" class="${prefixoPref}-cop" placeholder="1-92" oninput="atualizarPorCop(this, '${prefixoPref}')"></td>
+            `;
+            tbody.appendChild(tr);
+        }
+    }
+
+    function gerarTabelas() {
+        atualizarDatalists();
+        criarLinhasTabela('tbody-vol-manha', 'vm', '07:00 às 15:00');
+        criarLinhasTabela('tbody-vol-noite', 'vn', '19:00 às 03:00');
+        criarLinhasTabela('tbody-comp-diurno', 'cd', '07:00 às 15:00');
+        criarLinhasTabela('tbody-comp-noturno', 'cn', '19:00 às 03:00');
+        atualizarSelectsLocaisEmTodaTabela();
+    }
+
+    function preencherDadosPorNome(input, prefixo) {
+        let nomeSelecionado = input.value.trim().toUpperCase();
+        let row = input.closest('tr');
+        let ghrInput = row.querySelector(`.${prefixo}-ghr`);
+        let rgInput = row.querySelector(`.${prefixo}-rg`);
+        let idInput = row.querySelector(`.${prefixo}-id`);
+
+        let policiais = obterPoliciaisSalvos();
+        let policial = policiais.find(p => p.value.toUpperCase() === nomeSelecionado);
+
+        if (policial) {
+            ghrInput.value = policial.ghr || '';
+            rgInput.value = policial.rg || '';
+            idInput.value = policial.id || '';
+        }
+    }
+
+    function preencherDadosPorRg(input, prefixo) {
+        let rgSelecionado = input.value.trim();
+        let row = input.closest('tr');
+        let ghrInput = row.querySelector(`.${prefixo}-ghr`);
+        let nomeInput = row.querySelector(`.${prefixo}-nome`);
+        let idInput = row.querySelector(`.${prefixo}-id`);
+
+        let policiais = obterPoliciaisSalvos();
+        let policial = policiais.find(p => p.rg.trim() === rgSelecionado);
+
+        if (policial) {
+            ghrInput.value = policial.ghr || '';
+            nomeInput.value = policial.value || '';
+            idInput.value = policial.id || '';
+        }
+    }
+
+    function atualizarPorCop(input, prefixo) {
+        let numCop = parseInt(input.value);
+        let row = input.closest('tr');
+        let serialInput = row.querySelector(`.${prefixo}-serial`);
+        if (copSeriais[numCop]) {
+            serialInput.value = copSeriais[numCop];
+        } else {
+            serialInput.value = "";
+        }
+    }
+
+    function atualizarPorSerial(input, prefixo) {
+        let serialVal = input.value.trim().toUpperCase();
+        let row = input.closest('tr');
+        let copInput = row.querySelector(`.${prefixo}-cop`);
+        if (seriaisCopInverso[serialVal]) {
+            copInput.value = seriaisCopInverso[serialVal];
+        } else {
+            copInput.value = "";
+        }
+    }
+
+    function limparTudo() {
+        if(confirm('Tem certeza que deseja limpar todas as 4 planilhas?')) {
+            document.getElementById('tabelaForm').reset();
+            gerarTabelas();
+        }
+    }
+
+    function processarDadosSecaoWpp(tituloSecao, prefixo) {
+        let ghr = document.querySelectorAll(`.${prefixo}-ghr`);
+        let rg = document.querySelectorAll(`.${prefixo}-rg`);
+        let nome = document.querySelectorAll(`.${prefixo}-nome`);
+        let id = document.querySelectorAll(`.${prefixo}-id`);
+        let horario = document.querySelectorAll(`.${prefixo}-horario`);
+        let serial = document.querySelectorAll(`.${prefixo}-serial`);
+        let local = document.querySelectorAll(`.${prefixo}-local`);
+        let pog = document.querySelectorAll(`.${prefixo}-pog`);
+        let vtr = document.querySelectorAll(`.${prefixo}-vtr`);
+        let cop = document.querySelectorAll(`.${prefixo}-cop`);
+
+        let texto = `*=== ${tituloSecao} ===*\n`;
+        let qtd = 0;
+
+        for(let i = 0; i < nome.length; i++) {
+            if(nome[i].value.trim() !== "") {
+                qtd++;
+                let copTxt = cop[i].value ? " | COP: Nº " + cop[i].value + " (Serial: " + (serial[i].value || '-') + ")" : "";
+                let localTxt = local[i].value ? " | Local: " + local[i].value : "";
+                
+                let vtrVal = (vtr[i].tagName === "SELECT") ? vtr[i].value : vtr[i].value.trim();
+                let vtrTxt = vtrVal ? " | VTR: " + vtrVal : "";
+
+                texto += (i+1) + ". " + ghr[i].value + " RG " + rg[i].value + " " + nome[i].value + " | ID: " + (id[i].value || '-') + " | " + horario[i].value + localTxt + " (POG/A Pé: " + pog[i].value + vtrTxt + ")" + copTxt + "\n";
+            }
+        }
+        return qtd > 0 ? texto + "\n" : "";
+    }
+
+    function enviarWhatsApp() {
+        let msg = "*RELATÓRIO DE SERVIÇO & CÂMERAS COP - RAS COMPLETO*\n\n";
+        msg += processarDadosSecaoWpp("RAS VOLUNTÁRIO - MANHÃ", "vm");
+        msg += processarDadosSecaoWpp("RAS VOLUNTÁRIO - NOITE", "vn");
+        msg += processarDadosSecaoWpp("RAS COMPULSÓRIO - DIURNO", "cd");
+        msg += processarDadosSecaoWpp("RAS COMPULSÓRIO - NOTURNO", "cn");
+
+        const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
+        window.open(url, '_blank');
+    }
+
+    function processarDadosSecaoExcel(dadosExcel, tituloSecao, prefixo) {
+        dadosExcel.push([tituloSecao]);
+        dadosExcel.push(["ITEM", "GHR", "RG", "NOME", "ID FUNCIONAL", "HORÁRIO", "SERIAL COP", "LOCAL DO SERVIÇO", "POG / A PÉ", "VTR", "Nº DA COP"]);
+
+        let ghr = document.querySelectorAll(`.${prefixo}-ghr`);
+        let rg = document.querySelectorAll(`.${prefixo}-rg`);
+        let nome = document.querySelectorAll(`.${prefixo}-nome`);
+        let id = document.querySelectorAll(`.${prefixo}-id`);
+        let horario = document.querySelectorAll(`.${prefixo}-horario`);
+        let serial = document.querySelectorAll(`.${prefixo}-serial`);
+        let local = document.querySelectorAll(`.${prefixo}-local`);
+        let pog = document.querySelectorAll(`.${prefixo}-pog`);
+        let vtr = document.querySelectorAll(`.${prefixo}-vtr`);
+        let cop = document.querySelectorAll(`.${prefixo}-cop`);
+
+        for(let i = 0; i < nome.length; i++) {
+            if(nome[i].value.trim() !== "") {
+                let vtrVal = (vtr[i].tagName === "SELECT") ? vtr[i].value : vtr[i].value;
+                dadosExcel.push([
+                    i+1, ghr[i].value, rg[i].value, nome[i].value, id[i].value, 
+                    horario[i].value, serial[i].value, local[i].value, pog[i].value, 
+                    vtrVal, cop[i].value
+                ]);
+            }
+        }
+        dadosExcel.push([]);
+    }
+
+    function baixarExcelApenas() {
+        let dadosExcel = [];
+        dadosExcel.push(["RELATÓRIO DE SERVIÇO & ESCALA DE CÂMERAS (COP) - RAS COMPLETO"]);
+        dadosExcel.push([]); 
+
+        processarDadosSecaoExcel(dadosExcel, "RAS VOLUNTÁRIO - MANHÃ (07:00 ÀS 15:00)", "vm");
+        processarDadosSecaoExcel(dadosExcel, "RAS VOLUNTÁRIO - NOITE (19:00 ÀS 03:00)", "vn");
+        processarDadosSecaoExcel(dadosExcel, "RAS COMPULSÓRIO - DIURNO (07:00 ÀS 15:00)", "cd");
+        processarDadosSecaoExcel(dadosExcel, "RAS COMPULSÓRIO - NOTURNO (19:00 ÀS 03:00)", "cn");
+
+        let worksheet = XLSX.utils.aoa_to_sheet(dadosExcel);
+        let workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Relatorio_COP_Completo");
+        XLSX.writeFile(workbook, "Relatorio_Servico_COP_Completo.xlsx");
+    }
+
+    window.onload = function() {
+        gerarTabelas();
+    };
+</script>
+
+</body>
+</html>
